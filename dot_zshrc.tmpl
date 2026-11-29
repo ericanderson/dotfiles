@@ -56,6 +56,10 @@ claude() {
   command claude "$@"
 }
 
+# Claude Code with the Bash sandbox off for this run only. Goes through the
+# claude() function above; ~/.claude/settings.json is not touched.
+alias claude-nosb="claude --settings '{\"sandbox\":{\"enabled\":false}}'"
+
 {{- if eq .chezmoi.os "darwin" }}
 # Start a fresh ssh-agent (override macOS default)
 eval "$(ssh-agent -s)"
