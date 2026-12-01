@@ -18,10 +18,11 @@ if which nodenv > /dev/null; then eval "$(nodenv init -)"; fi
 
 path=("/usr/local/sbin" $path)
 
-# pnpm
+# pnpm. ~/.env_common sets PNPM_HOME and puts it on PATH, but macOS's
+# /etc/zprofile (path_helper) has since moved the system directories in front
+# of it. Put pnpm back ahead; bin first, as in ~/.env_common.
 {{- if eq .chezmoi.os "darwin" }}
-export PNPM_HOME="$HOME/Library/pnpm"
-path=("$PNPM_HOME" $path)
+path=("$PNPM_HOME/bin" "$PNPM_HOME" $path)
 {{ end -}}
 # pnpm end
 
