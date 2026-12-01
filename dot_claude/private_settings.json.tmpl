@@ -142,7 +142,8 @@
       "Edit(~/Library/Keychains/**)",
       "Edit(~/.config/claude-agents/*/github-app.pem)",
       "Edit(~/.config/claude-agents/**)",
-      "Edit(~/Library/LaunchAgents/com.ericanderson.claude-flow-dispatch.plist)"
+      "Edit(~/Library/LaunchAgents/com.ericanderson.claude-flow-dispatch.plist)",
+      "Edit(~/.claude/plugins/data/claude-flow-claude-flow/**)"
     ],
     "ask": [
       "Bash(find * -exec *)",
@@ -311,7 +312,8 @@
     "tmux@ea-cc-priv": false,
     "typescript-lsp@claude-plugins-official": true,
     "eric-board@boss-board": true{{ if stat $claudeFlowDir }},
-    "claude-flow@claude-flow": true{{ end }}
+    "claude-flow@claude-flow": true{{ end }},
+    "cc-plugin-you-should-know@builtin": true
   },
   "extraKnownMarketplaces": {
     "claude-hud": {
@@ -372,7 +374,8 @@
         "objects.githubusercontent.com",
         "raw.githubusercontent.com",
         "index.crates.io",
-        "static.crates.io"
+        "static.crates.io",
+        "productionresultssa3.blob.core.windows.net"
       ],
       "allowMachLookup": [
         "com.apple.trustd.agent"
@@ -479,9 +482,9 @@
 {{- range $private.autoModeEnvironment }},
       {{ . | toJson }}
 {{- end }},
-      "GitHub identity: Claude sessions act on GitHub as role-scoped GitHub Apps (0xEA-Coder, 0xEA-Tech-Lead), never as Eric, and each App can do only what its permissions allow.",
       "GitHub repos: rulesets lock down the repos under github.com/ericanderson.",
-      "Merges: a pull request merges only after the tech lead (0xEA-Tech-Lead) approves it and its tech-lead check passes."
+      "Merges: a pull request merges only after the tech lead (0xEA-Tech-Lead) approves it and its tech-lead check passes.",
+      "GitHub identity: Claude sessions act on GitHub as role-scoped GitHub Apps (0xEA-Coder, 0xEA-Tech-Lead), and each App can do only what its permissions allow. One exception: for 24 hours after Eric typed /role me in a session, that session acts on GitHub as Eric (the user ericanderson). No session can get there by itself."
     ]
   },
   "voiceEnabled": true
