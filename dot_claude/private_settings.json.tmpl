@@ -1,4 +1,6 @@
 {{- $herdrHook := joinPath .chezmoi.homeDir ".claude/hooks/herdr-agent-state.sh" -}}
+{{- /* Rex's installer adds a SessionStart hook; render it only where Rex is installed. */ -}}
+{{- $rex := or (stat "/Applications/Rex.app") (lookPath "rex") -}}
 {{- /* Plugin marketplaces Eric develops load from his local clone when one exists, so edits
        take effect before a push, and from GitHub otherwise. lanyard has no GitHub
        source here: it is enabled only where its local clone exists. */ -}}
@@ -268,7 +270,8 @@
           }
         ]
       }
-{{- end }},
+{{- end }}
+{{- if $rex }},
       {
         "hooks": [
           {
@@ -278,6 +281,7 @@
           }
         ]
       }
+{{- end }}
     ],
     "Stop": [
       {
