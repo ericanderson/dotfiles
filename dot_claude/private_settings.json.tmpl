@@ -1,10 +1,10 @@
 {{- $herdrHook := joinPath .chezmoi.homeDir ".claude/hooks/herdr-agent-state.sh" -}}
 {{- /* Plugin marketplaces Eric develops load from his local clone when one exists, so edits
-       take effect before a push, and from GitHub otherwise. claude-flow has no GitHub
-       source here: it is enabled only where its plugin directory exists. */ -}}
+       take effect before a push, and from GitHub otherwise. lanyard has no GitHub
+       source here: it is enabled only where its local clone exists. */ -}}
 {{- $eaCcDir := joinPath .chezmoi.homeDir "src/github.com/ericanderson/claude-code-plugins" -}}
 {{- $eaCcPrivDir := joinPath .chezmoi.homeDir "src/github.com/ericanderson/claude-code-plugins-priv" -}}
-{{- $claudeFlowDir := joinPath .chezmoi.homeDir ".config/claude-agents/flow/plugin" -}}
+{{- $lanyardDir := joinPath .chezmoi.homeDir "src/github.com/ericanderson/lanyard" -}}
 {{- /* This repo is public. The auto-mode entries that describe the homelab (domains,
        tailnet, hosts) and the sandbox's homelab network domains are age-encrypted in
        .private/claude.json.age. Decrypt them only
@@ -110,7 +110,8 @@
       "Bash(find *)",
       "Bash(git push *)",
       "Bash(gh api *)",
-      "Bash(gh issue edit *)"
+      "Bash(gh issue edit *)",
+      "Bash(lanyard-token *)"
     ],
     "deny": [
       "Bash(git worktree remove --force*)",
@@ -123,6 +124,7 @@
       "Read(~/.config/gh/**)",
       "Read(~/.aws/**)",
       "Read(~/.config/op/**)",
+      "Read(~/.gitconfig)",
       "Read(~/.gitconfig_local)",
       "Read(~/.netrc)",
       "Read(~/.docker/config.json)",
@@ -134,6 +136,7 @@
       "Edit(~/.config/gh/**)",
       "Edit(~/.aws/**)",
       "Edit(~/.config/op/**)",
+      "Edit(~/.gitconfig)",
       "Edit(~/.gitconfig_local)",
       "Edit(~/.netrc)",
       "Edit(~/.docker/config.json)",
@@ -265,7 +268,16 @@
           }
         ]
       }
-{{- end }}
+{{- end }},
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
     ],
     "Stop": [
       {
@@ -287,6 +299,9 @@
         ]
       }
     ]
+  },
+  "worktree": {
+    "baseRef": "head"
   },
   "statusLine": {
     "type": "command",
@@ -311,9 +326,12 @@
     "skill-creator@claude-plugins-official": true,
     "tmux@ea-cc-priv": false,
     "typescript-lsp@claude-plugins-official": true,
-    "eric-board@boss-board": true{{ if stat $claudeFlowDir }},
-    "claude-flow@claude-flow": true{{ end }},
-    "cc-plugin-you-should-know@builtin": true
+    "eric-board@boss-board": true,
+    "cc-plugin-you-should-know@builtin": false,
+    "gitleaks-redact@ea-cc": true,
+    "cc-plugin-telemetry@builtin": false,
+    "gh-refs@ea-cc-priv": true{{ if stat $lanyardDir }},
+    "lanyard@lanyard": true{{ end }}
   },
   "extraKnownMarketplaces": {
     "claude-hud": {
@@ -353,11 +371,11 @@
         "repo": "ericanderson/boss-board"
       },
       "autoUpdate": true
-    }{{ if stat $claudeFlowDir }},
-    "claude-flow": {
+    }{{ if stat $lanyardDir }},
+    "lanyard": {
       "source": {
         "source": "directory",
-        "path": {{ $claudeFlowDir | toJson }}
+        "path": {{ $lanyardDir | toJson }}
       }
     }{{ end }}
   },
@@ -375,7 +393,8 @@
         "raw.githubusercontent.com",
         "index.crates.io",
         "static.crates.io",
-        "productionresultssa3.blob.core.windows.net"
+        "productionresultssa3.blob.core.windows.net",
+        "registry.npmjs.org"
       ],
       "allowMachLookup": [
         "com.apple.trustd.agent"
@@ -449,7 +468,15 @@
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
+    }
+  },
+  "pluginConfigs": {
+    "gh-refs@inline": {
+      "options": {
+        "prLabel": "#555"
+      }
     }
   },
   "tui": "fullscreen",
@@ -487,5 +514,6 @@
       "GitHub identity: Claude sessions act on GitHub as role-scoped GitHub Apps (0xEA-Coder, 0xEA-Tech-Lead), and each App can do only what its permissions allow. One exception: for 24 hours after Eric typed /role me in a session, that session acts on GitHub as Eric (the user ericanderson). No session can get there by itself."
     ]
   },
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "feedbackDrafts": "off"
 }
