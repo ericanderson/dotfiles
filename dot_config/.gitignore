@@ -25,3 +25,7 @@
 # We want workmux config
 !/workmux
 !/workmux/**
+
+# We want rex config
+!/rex
+!/rex/**
