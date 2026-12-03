@@ -1,29 +1,20 @@
 agent: claude
-status_format: false
-
-post_create:
-  - git config extensions.worktreeConfig true
-  - git config --worktree user.name "ericanderson-bot"
-  - git config --worktree user.email "179007828+ericanderson-bot@users.noreply.github.com"
-sandbox:
-  enabled: false
-  image: ghcr.io/ericanderson/workmux-sandbox:latest
-  env_passthrough:
-    - WORKMUX_ENV__GH_TOKEN
-  host_commands:
-    - cargo
-    - npm
-    - npx
-    - pnpm
-    - just
 nerdfont: true
-sidebar:
-  templates:
-    tiles:
-      - "#[fg=cyan,bold]{project}#[default] {pane_suffix} {fill} {elapsed}"
-      - "#[fg=yellow]{window} #[default]#[fg=magenta]{git_branch}#[default] {fill} {git_stats}"
-      - "{pane_title} {fill} #[fg=blue]{pr_number}#[default] {pr_checks}"
+# tmux fallback: no-ops on Rex, used if workmux runs under tmux
+status_format: false
 status_icons:
   working: ' '
   waiting: ' '
   done: ' '
+sidebar:
+  width: 40
+  group_by: session
+  templates:
+    tiles:
+      - "#[fg=cyan,bold]{project}#[default] {pane_suffix} {fill} {elapsed}"
+      - "#[fg=magenta]{git_branch}#[default] {prompt} {fill} {git_stats}"
+      - "{pane_title} {fill} #[fg=blue]{pr_number}#[default] {pr_checks}"
+    compact: "{status_icon} #[fg=cyan,bold]{project}#[default] {pane_title} {fill} {elapsed}"
+# Desktop notifications when an agent needs input or finishes (global only).
+notifications:
+  desktop: [waiting, done]
