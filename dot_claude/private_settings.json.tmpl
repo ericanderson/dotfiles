@@ -29,6 +29,7 @@
   },
   "permissions": {
     "allow": [
+      "Bash(top -l 2 -o cpu -n 10 -stats pid,command,cpu,time)",
       "Bash(cf-merge *)",
       "Bash(cf-review *)",
       "Bash(cf-check *)",
@@ -385,6 +386,9 @@
   },
   "sandbox": {
     "enabled": true,
+    "excludedCommands": [
+      "top -l 2 -o cpu -n 10 -stats pid,command,cpu,time"
+    ],
     "network": {
       "allowedDomains": [
 {{- range $private.sandboxAllowedDomains }}
