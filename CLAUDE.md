@@ -145,8 +145,9 @@ Changes are documented in the `CHANGES/` directory. For creating properly format
 
 Skills in `.claude/skills/`:
 
-- `chezmoi-status`: read-only overview of pending changes, repo state and backups. Start here.
+- `chezmoi-status`: read-only overview of pending changes, repo state and backups. Start here. Runs in a forked subagent.
 - `integrate-changes`: decide, file by file, whether to apply or fold back into the source. Use before any `chezmoi apply`.
+- `chezmoi-drift-analysis`: the read-only, forked half of `integrate-changes`; classifies every pending hunk and returns a compact report.
 - `chezmoi-backup`: save the deployed copy of every file an apply would change.
 - `chezmoi-undo`: restore deployed files from a backup.
 - `chezmoi-unmanaged`: sort home-directory entries chezmoi neither manages nor ignores.

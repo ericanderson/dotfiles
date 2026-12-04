@@ -1,6 +1,7 @@
 ---
 name: chezmoi-status
 description: Read-only overview of the dotfiles state - what `chezmoi apply` would change and which side changed, the source repo's git state, backups, and what to do next. Use when the user asks for chezmoi or dotfiles status, or at the start of any chezmoi work.
+context: fork
 allowed-tools: Bash(chezmoi status*), Bash(chezmoi diff*), Bash(chezmoi git -- status*), Bash(chezmoi git -- log*), Bash(chezmoi managed*), Bash(chezmoi unmanaged*), Bash(ls *), Bash(readlink *), Bash(wc *), Bash(grep *), Read
 ---
 
@@ -44,6 +45,8 @@ Latest: !`readlink ~/.chezmoi-backups/latest || true`
 
 This skill is read-only. Run nothing that changes the source, the home directory or git.
 
+It runs in a forked subagent: the session that called it sees only your final message. The blocks above usually answer everything. Do not run a full `chezmoi diff`; it is the step that bloats a session, and per-file diffs belong to `/integrate-changes`.
+
 **Pending changes.** Each line is two columns and a path:
 
 | Columns | Meaning | Risk on apply |
@@ -66,7 +69,7 @@ The line counts show size, not risk. A removed line may be a local edit about to
 
 ## Report
 
-Lead with one sentence that answers "is anything waiting, and is any of it risky?" Then:
+Your final message is the report and nothing else. Lead with one sentence that answers "is anything waiting, and is any of it risky?" Then:
 
 ```
 ## Source repo
