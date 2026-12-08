@@ -61,11 +61,24 @@ claude() {
 alias claude-nosb="claude --settings '{\"sandbox\":{\"enabled\":false}}'"
 
 {{- if eq .chezmoi.os "darwin" }}
-# Start a fresh ssh-agent (override macOS default)
-eval "$(ssh-agent -s)"
-
-# Load Yubikey sk key
-ssh-add ~/.ssh/id_ed25519_sk 2>/dev/null
+# Use one Homebrew ssh-agent for every shell, at a fixed socket, instead of
+# macOS's launchd agent (Apple's ssh-agent has no FIDO support). Starting a
+# new agent in each shell leaked one process per shell, since nothing ever
+# killed them. `ssh-add -l` exits 2 when it cannot reach an agent, 1 when the
+# agent holds no keys.
+export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+ssh-add -l >/dev/null 2>&1
+case $? in
+  2)
+    rm -f "$SSH_AUTH_SOCK"
+    eval "$(ssh-agent -s -a "$SSH_AUTH_SOCK")" >/dev/null
+    # Load Yubikey sk key
+    ssh-add ~/.ssh/id_ed25519_sk 2>/dev/null
+    ;;
+  1)
+    ssh-add ~/.ssh/id_ed25519_sk 2>/dev/null
+    ;;
+esac
 {{ end }}
 
 # Source 1Password plugins if available
